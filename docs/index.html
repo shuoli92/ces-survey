@@ -1,27 +1,87 @@
 <!DOCTYPE html>
-<html lang="en" class="theme-light">
+<html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
   <meta name="theme-color" content="#F7F5F3">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <title>Withings Family Care — CES Survey</title>
-  <link rel="stylesheet" href="../../shared/css/withings-base.css">
-  <link rel="stylesheet" href="../../shared/css/survey_template.css">
   <link rel="preload" href="https://static.withings.com/content/fonts/Aeonik/aeonik-regular-webfont.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="https://static.withings.com/content/fonts/Aeonik/aeonik-medium-webfont.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="https://static.withings.com/content/fonts/Aeonik/aeonik-bold-webfont.woff2" as="font" type="font/woff2" crossorigin>
 
   <style>
+    /* ── Font-face definitions ── */
+    @font-face {
+      font-family: 'Aeonik';
+      src: url('https://static.withings.com/content/fonts/Aeonik/aeonik-light-webfont.woff2') format('woff2');
+      font-weight: 300;
+      font-style: normal;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: 'Aeonik';
+      src: url('https://static.withings.com/content/fonts/Aeonik/aeonik-regular-webfont.woff2') format('woff2');
+      font-weight: 400;
+      font-style: normal;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: 'Aeonik';
+      src: url('https://static.withings.com/content/fonts/Aeonik/aeonik-medium-webfont.woff2') format('woff2');
+      font-weight: 500;
+      font-style: normal;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: 'Aeonik';
+      src: url('https://static.withings.com/content/fonts/Aeonik/aeonik-bold-webfont.woff2') format('woff2');
+      font-weight: 700;
+      font-style: normal;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: 'Aeonik';
+      src: url('https://static.withings.com/content/fonts/Aeonik/aeonik-black-webfont.woff2') format('woff2');
+      font-weight: 800;
+      font-style: normal;
+      font-display: swap;
+    }
+
+    /* ── CSS tokens ── */
     :root {
+      --bg-page: #F7F5F3;
+      --bg-card: #FFFFFF;
+      --text-primary: #1D1B18;
+      --text-secondary: #6B6560;
+      --text-muted: #A49F9B;
+      --text-dim50: rgba(29,27,24,0.3);
+      --border-divider: rgba(0,0,0,0.08);
+      --brand-primary: #5168CC;
+      --radius-card: 24px;
+      --radius-pill: 100px;
+      --accent-green: #34C759;
       --survey-accent: #5168CC;
       --survey-accent-dark: #3D4F9E;
       --survey-accent-light: rgba(81,104,204,0.08);
       --survey-accent-gradient: linear-gradient(135deg, #5168CC, #7F9BFF);
     }
-    body { background: var(--bg-page); }
+
+    /* ── Reset ── */
+    *, *::before, *::after { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Aeonik', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg-page);
+      color: var(--text-primary);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    /* ── Survey container — iPad-optimized ── */
     .survey-container {
-      max-width: 480px;
+      max-width: 680px;
       margin: 0 auto;
       min-height: 100vh;
       position: relative;
@@ -39,11 +99,11 @@
     .sv-header {
       display: flex;
       align-items: center;
-      padding: 16px 20px;
-      gap: 12px;
+      padding: 18px 32px;
+      gap: 14px;
     }
     .sv-header__back {
-      width: 36px; height: 36px;
+      width: 40px; height: 40px;
       border-radius: 50%;
       background: var(--bg-card);
       border: 1px solid var(--border-divider);
@@ -52,29 +112,29 @@
       align-items: center;
       justify-content: center;
       cursor: pointer;
-      font-size: 18px;
+      font-size: 20px;
     }
     .sv-header__step {
-      font-size: 13px;
+      font-size: 15px;
       color: var(--text-muted);
     }
     .sv-header__badge {
       margin-left: auto;
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 7px;
       background: rgba(81,104,204,0.85);
-      padding: 5px 12px;
+      padding: 6px 14px;
       border-radius: 20px;
     }
-    .sv-header__badge img { height: 11px; filter: brightness(0) invert(1); }
-    .sv-header__badge span { color: #fff; font-size: 12px; }
+    .sv-header__badge .badge-emoji { font-size: 14px; line-height: 1; }
+    .sv-header__badge span { color: #fff; font-size: 13px; font-weight: 500; }
 
     /* ── Progress ── */
     .sv-progress {
-      height: 3px;
+      height: 4px;
       background: var(--border-divider);
-      margin: 0 20px 20px;
+      margin: 0 32px 24px;
       border-radius: 2px;
       overflow: hidden;
     }
@@ -87,43 +147,43 @@
 
     /* ── Content ── */
     .sv-body {
-      padding: 0 20px;
+      padding: 0 32px;
       flex: 1;
       overflow-y: auto;
     }
     .sv-question {
-      font-size: 22px;
+      font-size: 28px;
       font-weight: 700;
       color: var(--text-primary);
       line-height: 1.25;
-      margin-bottom: 6px;
+      margin-bottom: 8px;
     }
     .sv-hint {
-      font-size: 14px;
+      font-size: 15px;
       color: var(--text-muted);
       line-height: 1.45;
-      margin-bottom: 20px;
+      margin-bottom: 22px;
     }
     .sv-context {
-      font-size: 14px;
+      font-size: 15px;
       color: var(--text-secondary);
       line-height: 1.55;
-      padding: 16px;
+      padding: 18px;
       background: var(--bg-card);
       border: 1px solid var(--border-divider);
       border-radius: 16px;
-      margin-bottom: 20px;
+      margin-bottom: 22px;
     }
     .sv-context em { color: var(--survey-accent); font-style: normal; font-weight: 500; }
 
     /* ── Option cards ── */
-    .sv-options { display: flex; flex-direction: column; gap: 8px; margin-bottom: 16px; }
+    .sv-options { display: flex; flex-direction: column; gap: 12px; margin-bottom: 18px; }
     .sv-opt {
-      padding: 14px 16px;
+      padding: 18px 20px;
       background: var(--bg-card);
       border: 1.5px solid var(--border-divider);
-      border-radius: 14px;
-      font-size: 15px;
+      border-radius: 16px;
+      font-size: 17px;
       color: var(--text-primary);
       cursor: pointer;
       transition: all 0.15s;
@@ -137,7 +197,7 @@
       background: var(--survey-accent-light);
     }
     .sv-opt__radio {
-      width: 20px; height: 20px;
+      width: 22px; height: 22px;
       border-radius: 50%;
       border: 2px solid var(--border-divider);
       flex-shrink: 0;
@@ -152,7 +212,7 @@
     }
     .sv-opt.selected .sv-opt__radio::after {
       content: '';
-      width: 6px; height: 6px;
+      width: 7px; height: 7px;
       border-radius: 50%;
       background: #fff;
     }
@@ -161,17 +221,17 @@
     /* ── Text input ── */
     .sv-text-input {
       width: 100%;
-      padding: 14px 16px;
+      padding: 16px 20px;
       background: var(--bg-card);
       border: 1px solid var(--border-divider);
-      border-radius: 12px;
-      font-family: 'Aeonik', sans-serif;
-      font-size: 15px;
+      border-radius: 14px;
+      font-family: 'Aeonik', -apple-system, sans-serif;
+      font-size: 17px;
       color: var(--text-primary);
       outline: none;
       box-sizing: border-box;
       resize: none;
-      min-height: 48px;
+      min-height: 52px;
       margin-top: 8px;
     }
     .sv-text-input:focus { border-color: var(--survey-accent); }
@@ -180,21 +240,21 @@
     .sv-other-wrap.visible { display: block; }
 
     /* ── Sub-questions (Q8) ── */
-    .sv-sub-group { margin-bottom: 20px; }
+    .sv-sub-group { margin-bottom: 22px; }
     .sv-sub-label {
-      font-size: 14px;
+      font-size: 15px;
       font-weight: 600;
       color: var(--text-primary);
-      margin-bottom: 8px;
+      margin-bottom: 10px;
     }
-    .sv-pills { display: flex; flex-wrap: wrap; gap: 8px; }
+    .sv-pills { display: flex; flex-wrap: wrap; gap: 10px; }
     .sv-pill {
-      padding: 10px 16px;
+      padding: 12px 20px;
       background: var(--bg-card);
       border: 1.5px solid var(--border-divider);
       border-radius: 100px;
-      font-family: 'Aeonik', sans-serif;
-      font-size: 13px;
+      font-family: 'Aeonik', -apple-system, sans-serif;
+      font-size: 15px;
       color: var(--text-secondary);
       cursor: pointer;
       transition: all 0.15s;
@@ -209,28 +269,28 @@
     /* ── Email + consent ── */
     .sv-email-input {
       width: 100%;
-      padding: 14px 16px;
+      padding: 16px 20px;
       background: var(--bg-card);
       border: 1px solid var(--border-divider);
-      border-radius: 12px;
-      font-family: 'Aeonik', sans-serif;
-      font-size: 15px;
+      border-radius: 14px;
+      font-family: 'Aeonik', -apple-system, sans-serif;
+      font-size: 17px;
       color: var(--text-primary);
       outline: none;
       box-sizing: border-box;
-      margin-bottom: 12px;
+      margin-bottom: 14px;
     }
     .sv-email-input:focus { border-color: var(--survey-accent); }
     .sv-checkbox {
       display: flex;
-      gap: 10px;
+      gap: 12px;
       align-items: flex-start;
-      padding: 10px 0;
+      padding: 12px 0;
       cursor: pointer;
     }
     .sv-checkbox__box {
-      width: 20px; height: 20px;
-      border-radius: 6px;
+      width: 24px; height: 24px;
+      border-radius: 7px;
       border: 2px solid var(--border-divider);
       flex-shrink: 0;
       display: flex;
@@ -246,24 +306,24 @@
     .sv-checkbox.checked .sv-checkbox__box::after {
       content: '\2713';
       color: #fff;
-      font-size: 12px;
+      font-size: 14px;
       font-weight: 700;
     }
     .sv-checkbox__text {
-      font-size: 13px;
+      font-size: 14px;
       color: var(--text-secondary);
       line-height: 1.4;
     }
 
     /* ── CTA ── */
-    .sv-bottom { padding: 16px 20px 32px; margin-top: auto; }
+    .sv-bottom { padding: 18px 32px 36px; margin-top: auto; }
     .sv-cta {
       width: 100%;
-      padding: 16px;
+      padding: 18px;
       border: none;
       border-radius: 100px;
-      font-family: 'Aeonik', sans-serif;
-      font-size: 16px;
+      font-family: 'Aeonik', -apple-system, sans-serif;
+      font-size: 18px;
       font-weight: 600;
       cursor: pointer;
       transition: opacity 0.2s;
@@ -275,7 +335,7 @@
       background: transparent;
       color: var(--text-muted);
       font-weight: 400;
-      font-size: 14px;
+      font-size: 15px;
       margin-top: 8px;
     }
     .sv-cta:disabled { opacity: 0.3; cursor: default; }
@@ -288,30 +348,30 @@
       justify-content: center;
       text-align: center;
       flex: 1;
-      padding: 48px 20px;
+      padding: 60px 32px;
     }
-    .sv-hero__icon { font-size: 56px; margin-bottom: 20px; }
+    .sv-hero__icon { font-size: 72px; margin-bottom: 24px; }
     .sv-hero__title {
-      font-size: 26px;
+      font-size: 32px;
       font-weight: 700;
       color: var(--text-primary);
       line-height: 1.2;
-      margin-bottom: 10px;
+      margin-bottom: 12px;
     }
     .sv-hero__sub {
-      font-size: 15px;
+      font-size: 17px;
       color: var(--text-muted);
       line-height: 1.5;
-      max-width: 320px;
+      max-width: 400px;
     }
 
     /* ── Offline indicator ── */
     .sv-offline-bar {
       display: none;
-      padding: 8px 20px;
+      padding: 10px 32px;
       background: #FF9F0A;
       color: #fff;
-      font-size: 12px;
+      font-size: 13px;
       font-weight: 500;
       text-align: center;
     }
@@ -339,7 +399,7 @@
     <div class="sv-header">
       <div></div>
       <div class="sv-header__badge">
-        <img src="../../shared/assets/withingslogo.png" alt="Withings">
+        <span class="badge-emoji">💜</span>
         <span>Family Care</span>
       </div>
     </div>
@@ -358,7 +418,7 @@
     <div class="sv-header">
       <button class="sv-header__back" onclick="goScreen('intro')">&#x2190;</button>
       <span class="sv-header__step">1 / 9</span>
-      <div class="sv-header__badge"><img src="../../shared/assets/withingslogo.png" alt=""><span>Family Care</span></div>
+      <div class="sv-header__badge"><span class="badge-emoji">💜</span><span>Family Care</span></div>
     </div>
     <div class="sv-progress"><div class="sv-progress__fill" style="width:11%"></div></div>
     <div class="sv-body">
@@ -375,7 +435,7 @@
     <div class="sv-header">
       <button class="sv-header__back" onclick="goScreen('q1')">&#x2190;</button>
       <span class="sv-header__step">2 / 9</span>
-      <div class="sv-header__badge"><img src="../../shared/assets/withingslogo.png" alt=""><span>Family Care</span></div>
+      <div class="sv-header__badge"><span class="badge-emoji">💜</span><span>Family Care</span></div>
     </div>
     <div class="sv-progress"><div class="sv-progress__fill" style="width:22%"></div></div>
     <div class="sv-body">
@@ -392,7 +452,7 @@
     <div class="sv-header">
       <button class="sv-header__back" onclick="goScreen('q2')">&#x2190;</button>
       <span class="sv-header__step">3 / 9</span>
-      <div class="sv-header__badge"><img src="../../shared/assets/withingslogo.png" alt=""><span>Family Care</span></div>
+      <div class="sv-header__badge"><span class="badge-emoji">💜</span><span>Family Care</span></div>
     </div>
     <div class="sv-progress"><div class="sv-progress__fill" style="width:33%"></div></div>
     <div class="sv-body">
@@ -413,7 +473,7 @@
     <div class="sv-header">
       <button class="sv-header__back" onclick="goScreen('q3')">&#x2190;</button>
       <span class="sv-header__step">4 / 9</span>
-      <div class="sv-header__badge"><img src="../../shared/assets/withingslogo.png" alt=""><span>Family Care</span></div>
+      <div class="sv-header__badge"><span class="badge-emoji">💜</span><span>Family Care</span></div>
     </div>
     <div class="sv-progress"><div class="sv-progress__fill" style="width:44%"></div></div>
     <div class="sv-body">
@@ -431,7 +491,7 @@
     <div class="sv-header">
       <button class="sv-header__back" onclick="goScreen('q4')">&#x2190;</button>
       <span class="sv-header__step">5 / 9</span>
-      <div class="sv-header__badge"><img src="../../shared/assets/withingslogo.png" alt=""><span>Family Care</span></div>
+      <div class="sv-header__badge"><span class="badge-emoji">💜</span><span>Family Care</span></div>
     </div>
     <div class="sv-progress"><div class="sv-progress__fill" style="width:55%"></div></div>
     <div class="sv-body">
@@ -452,7 +512,7 @@
     <div class="sv-header">
       <button class="sv-header__back" onclick="goBack6()">&#x2190;</button>
       <span class="sv-header__step">6 / 9</span>
-      <div class="sv-header__badge"><img src="../../shared/assets/withingslogo.png" alt=""><span>Family Care</span></div>
+      <div class="sv-header__badge"><span class="badge-emoji">💜</span><span>Family Care</span></div>
     </div>
     <div class="sv-progress"><div class="sv-progress__fill" style="width:66%"></div></div>
     <div class="sv-body">
@@ -470,7 +530,7 @@
     <div class="sv-header">
       <button class="sv-header__back" onclick="goScreen('q6')">&#x2190;</button>
       <span class="sv-header__step">7 / 9</span>
-      <div class="sv-header__badge"><img src="../../shared/assets/withingslogo.png" alt=""><span>Family Care</span></div>
+      <div class="sv-header__badge"><span class="badge-emoji">💜</span><span>Family Care</span></div>
     </div>
     <div class="sv-progress"><div class="sv-progress__fill" style="width:77%"></div></div>
     <div class="sv-body">
@@ -487,7 +547,7 @@
     <div class="sv-header">
       <button class="sv-header__back" onclick="goScreen('q7')">&#x2190;</button>
       <span class="sv-header__step">8 / 9</span>
-      <div class="sv-header__badge"><img src="../../shared/assets/withingslogo.png" alt=""><span>Family Care</span></div>
+      <div class="sv-header__badge"><span class="badge-emoji">💜</span><span>Family Care</span></div>
     </div>
     <div class="sv-progress"><div class="sv-progress__fill" style="width:88%"></div></div>
     <div class="sv-body">
@@ -515,7 +575,7 @@
     <div class="sv-header">
       <button class="sv-header__back" onclick="goScreen('q8')">&#x2190;</button>
       <span class="sv-header__step">9 / 9</span>
-      <div class="sv-header__badge"><img src="../../shared/assets/withingslogo.png" alt=""><span>Family Care</span></div>
+      <div class="sv-header__badge"><span class="badge-emoji">💜</span><span>Family Care</span></div>
     </div>
     <div class="sv-progress"><div class="sv-progress__fill" style="width:100%"></div></div>
     <div class="sv-body">
@@ -533,7 +593,7 @@
   <div class="sv-screen" data-screen="thanks">
     <div class="sv-header">
       <div></div>
-      <div class="sv-header__badge"><img src="../../shared/assets/withingslogo.png" alt=""><span>Family Care</span></div>
+      <div class="sv-header__badge"><span class="badge-emoji">💜</span><span>Family Care</span></div>
     </div>
     <div class="sv-hero">
       <div class="sv-hero__icon">&#x2705;</div>
@@ -560,7 +620,7 @@ var isWorkMode = false;
 
 // ── Google Sheets webhook URL ──
 // Replace with your Apps Script web app URL after deploying
-var SHEETS_WEBHOOK = 'https://script.google.com/a/macros/withings.com/s/AKfycbyC1NUTTiDRrA4cZdGxILn2QzjYhIVKw5DyYolxQor3uz-KibaIR24dpnq4ZoXM8PwG/exec';
+var SHEETS_WEBHOOK = 'https://script.google.com/macros/s/AKfycbwIXkqlgXJ5GbuPK04TNBkIsTXx3biL8ZNHQQpQA9qBj7v9E32sb4aTSXAe8RXGpBAUlg/exec';
 
 // ════════════════════════════════════════════
 // SHUFFLE HELPER (Fisher-Yates)
