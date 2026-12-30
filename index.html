@@ -79,16 +79,17 @@
       -moz-osx-font-smoothing: grayscale;
     }
 
-    /* ── Survey container — iPad-optimized ── */
+    /* ── Survey container — iPad portrait ── */
     .survey-container {
-      max-width: 680px;
+      max-width: 600px;
       margin: 0 auto;
       min-height: 100vh;
+      min-height: 100dvh;
       position: relative;
     }
 
     /* ── Screen management ── */
-    .sv-screen { display: none; flex-direction: column; min-height: 100vh; }
+    .sv-screen { display: none; flex-direction: column; min-height: 100vh; min-height: 100dvh; }
     .sv-screen.active { display: flex; animation: svFadeIn 0.3s ease; }
     @keyframes svFadeIn {
       from { opacity: 0; transform: translateY(10px); }
@@ -99,7 +100,7 @@
     .sv-header {
       display: flex;
       align-items: center;
-      padding: 18px 32px;
+      padding: 18px 40px;
       gap: 14px;
     }
     .sv-header__back {
@@ -134,7 +135,7 @@
     .sv-progress {
       height: 4px;
       background: var(--border-divider);
-      margin: 0 32px 24px;
+      margin: 0 40px 28px;
       border-radius: 2px;
       overflow: hidden;
     }
@@ -147,16 +148,19 @@
 
     /* ── Content ── */
     .sv-body {
-      padding: 0 32px;
+      padding: 0 40px;
       flex: 1;
       overflow-y: auto;
+      display: flex;
+      flex-direction: column;
     }
     .sv-question {
       font-size: 28px;
       font-weight: 700;
       color: var(--text-primary);
-      line-height: 1.25;
+      line-height: 1.2;
       margin-bottom: 8px;
+      letter-spacing: -0.3px;
     }
     .sv-hint {
       font-size: 15px;
@@ -316,7 +320,7 @@
     }
 
     /* ── CTA ── */
-    .sv-bottom { padding: 18px 32px 36px; margin-top: auto; }
+    .sv-bottom { padding: 20px 40px 40px; margin-top: auto; }
     .sv-cta {
       width: 100%;
       padding: 18px;
@@ -345,10 +349,13 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      justify-content: center;
       text-align: center;
+      padding: 0 40px 32px;
+    }
+    .sv-hero--center {
+      justify-content: center;
       flex: 1;
-      padding: 60px 32px;
+      padding-top: 48px;
     }
     .sv-hero__icon { font-size: 72px; margin-bottom: 24px; }
 
@@ -356,7 +363,9 @@
     .sv-intro-hero {
       position: relative;
       width: 100%;
-      height: 320px;
+      height: 44vh;
+      min-height: 280px;
+      max-height: 420px;
       overflow: hidden;
     }
     .sv-intro-hero__img {
@@ -370,27 +379,30 @@
       bottom: 0;
       left: 0;
       right: 0;
-      height: 160px;
+      height: 50%;
       background: linear-gradient(transparent, var(--bg-page));
     }
     .sv-hero__title {
-      font-size: 32px;
-      font-weight: 700;
+      font-size: 34px;
+      font-weight: 300;
       color: var(--text-primary);
-      line-height: 1.2;
-      margin-bottom: 12px;
+      line-height: 1.15;
+      margin-bottom: 14px;
+      letter-spacing: -0.5px;
     }
+    .sv-hero__title b { font-weight: 700; }
     .sv-hero__sub {
-      font-size: 17px;
+      font-size: 18px;
       color: var(--text-muted);
-      line-height: 1.5;
-      max-width: 400px;
+      line-height: 1.55;
+      max-width: 420px;
+      font-weight: 300;
     }
 
     /* ── Offline indicator ── */
     .sv-offline-bar {
       display: none;
-      padding: 10px 32px;
+      padding: 10px 40px;
       background: #FF9F0A;
       color: #fff;
       font-size: 13px;
@@ -429,9 +441,9 @@
         </div>
       </div>
     </div>
-    <div class="sv-hero" style="padding-top:24px;">
-      <div class="sv-hero__title">Is there someone you care for?</div>
-      <div class="sv-hero__sub">Tell us what matters to you. It takes about one minute.</div>
+    <div class="sv-hero" style="margin-top:-20px; position:relative; z-index:2;">
+      <div class="sv-hero__title"><b>Is there someone</b><br>you care for?</div>
+      <div class="sv-hero__sub">Tell us what matters to you.<br>It takes about one minute.</div>
     </div>
     <div class="sv-bottom">
       <button class="sv-cta sv-cta--primary" onclick="goScreen('q1')">Start</button>
@@ -620,9 +632,9 @@
       <div></div>
       <div class="sv-header__badge"><span class="badge-emoji">💜</span><span>Family Care</span></div>
     </div>
-    <div class="sv-hero">
+    <div class="sv-hero sv-hero--center">
       <div class="sv-hero__icon">&#x2705;</div>
-      <div class="sv-hero__title">Thank you!</div>
+      <div class="sv-hero__title"><b>Thank you!</b></div>
       <div class="sv-hero__sub" id="thanks-msg">Ask our team to show you the app. It only takes a few minutes.</div>
     </div>
     <div class="sv-bottom">
