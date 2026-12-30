@@ -351,6 +351,28 @@
       padding: 60px 32px;
     }
     .sv-hero__icon { font-size: 72px; margin-bottom: 24px; }
+
+    /* ── Intro hero image ── */
+    .sv-intro-hero {
+      position: relative;
+      width: 100%;
+      height: 320px;
+      overflow: hidden;
+    }
+    .sv-intro-hero__img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 30%;
+    }
+    .sv-intro-hero__overlay {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 160px;
+      background: linear-gradient(transparent, var(--bg-page));
+    }
     .sv-hero__title {
       font-size: 32px;
       font-weight: 700;
@@ -396,15 +418,18 @@
 
   <!-- ═══ INTRO ═══ -->
   <div class="sv-screen active" data-screen="intro">
-    <div class="sv-header">
-      <div></div>
-      <div class="sv-header__badge">
-        <span class="badge-emoji">💜</span>
-        <span>Family Care</span>
+    <div class="sv-intro-hero">
+      <img src="hero.jpg" alt="Family Care" class="sv-intro-hero__img">
+      <div class="sv-intro-hero__overlay"></div>
+      <div class="sv-header" style="position:absolute;top:0;left:0;right:0;z-index:3;">
+        <div></div>
+        <div class="sv-header__badge">
+          <span class="badge-emoji">💜</span>
+          <span>Family Care</span>
+        </div>
       </div>
     </div>
-    <div class="sv-hero">
-      <div class="sv-hero__icon">&#x1F49C;</div>
+    <div class="sv-hero" style="padding-top:24px;">
       <div class="sv-hero__title">Is there someone you care for?</div>
       <div class="sv-hero__sub">Tell us what matters to you. It takes about one minute.</div>
     </div>
