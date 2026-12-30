@@ -1,0 +1,1143 @@
+<!DOCTYPE html>
+<html lang="en" class="theme-light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
+  <meta name="theme-color" content="#F7F5F3">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <title>Withings Family Care — CES Survey</title>
+  <link rel="stylesheet" href="../../shared/css/withings-base.css">
+  <link rel="stylesheet" href="../../shared/css/survey_template.css">
+  <link rel="preload" href="https://static.withings.com/content/fonts/Aeonik/aeonik-regular-webfont.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="https://static.withings.com/content/fonts/Aeonik/aeonik-medium-webfont.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="https://static.withings.com/content/fonts/Aeonik/aeonik-bold-webfont.woff2" as="font" type="font/woff2" crossorigin>
+
+  <style>
+    :root {
+      --survey-accent: #5168CC;
+      --survey-accent-dark: #3D4F9E;
+      --survey-accent-light: rgba(81,104,204,0.08);
+      --survey-accent-gradient: linear-gradient(135deg, #5168CC, #7F9BFF);
+    }
+    body { background: var(--bg-page); }
+    .survey-container {
+      max-width: 480px;
+      margin: 0 auto;
+      min-height: 100vh;
+      position: relative;
+    }
+
+    /* ── Screen management ── */
+    .sv-screen { display: none; flex-direction: column; min-height: 100vh; }
+    .sv-screen.active { display: flex; animation: svFadeIn 0.3s ease; }
+    @keyframes svFadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ── Header ── */
+    .sv-header {
+      display: flex;
+      align-items: center;
+      padding: 16px 20px;
+      gap: 12px;
+    }
+    .sv-header__back {
+      width: 36px; height: 36px;
+      border-radius: 50%;
+      background: var(--bg-card);
+      border: 1px solid var(--border-divider);
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 18px;
+    }
+    .sv-header__step {
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+    .sv-header__badge {
+      margin-left: auto;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(81,104,204,0.85);
+      padding: 5px 12px;
+      border-radius: 20px;
+    }
+    .sv-header__badge img { height: 11px; filter: brightness(0) invert(1); }
+    .sv-header__badge span { color: #fff; font-size: 12px; }
+
+    /* ── Progress ── */
+    .sv-progress {
+      height: 3px;
+      background: var(--border-divider);
+      margin: 0 20px 20px;
+      border-radius: 2px;
+      overflow: hidden;
+    }
+    .sv-progress__fill {
+      height: 100%;
+      background: var(--survey-accent);
+      border-radius: 2px;
+      transition: width 0.4s ease;
+    }
+
+    /* ── Content ── */
+    .sv-body {
+      padding: 0 20px;
+      flex: 1;
+      overflow-y: auto;
+    }
+    .sv-question {
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--text-primary);
+      line-height: 1.25;
+      margin-bottom: 6px;
+    }
+    .sv-hint {
+      font-size: 14px;
+      color: var(--text-muted);
+      line-height: 1.45;
+      margin-bottom: 20px;
+    }
+    .sv-context {
+      font-size: 14px;
+      color: var(--text-secondary);
+      line-height: 1.55;
+      padding: 16px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-divider);
+      border-radius: 16px;
+      margin-bottom: 20px;
+    }
+    .sv-context em { color: var(--survey-accent); font-style: normal; font-weight: 500; }
+
+    /* ── Option cards ── */
+    .sv-options { display: flex; flex-direction: column; gap: 8px; margin-bottom: 16px; }
+    .sv-opt {
+      padding: 14px 16px;
+      background: var(--bg-card);
+      border: 1.5px solid var(--border-divider);
+      border-radius: 14px;
+      font-size: 15px;
+      color: var(--text-primary);
+      cursor: pointer;
+      transition: all 0.15s;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .sv-opt:active { transform: scale(0.98); }
+    .sv-opt.selected {
+      border-color: var(--survey-accent);
+      background: var(--survey-accent-light);
+    }
+    .sv-opt__radio {
+      width: 20px; height: 20px;
+      border-radius: 50%;
+      border: 2px solid var(--border-divider);
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.15s;
+    }
+    .sv-opt.selected .sv-opt__radio {
+      border-color: var(--survey-accent);
+      background: var(--survey-accent);
+    }
+    .sv-opt.selected .sv-opt__radio::after {
+      content: '';
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      background: #fff;
+    }
+    .sv-opt__text { flex: 1; }
+
+    /* ── Text input ── */
+    .sv-text-input {
+      width: 100%;
+      padding: 14px 16px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-divider);
+      border-radius: 12px;
+      font-family: 'Aeonik', sans-serif;
+      font-size: 15px;
+      color: var(--text-primary);
+      outline: none;
+      box-sizing: border-box;
+      resize: none;
+      min-height: 48px;
+      margin-top: 8px;
+    }
+    .sv-text-input:focus { border-color: var(--survey-accent); }
+    .sv-text-input::placeholder { color: var(--text-muted); }
+    .sv-other-wrap { display: none; margin-top: 8px; }
+    .sv-other-wrap.visible { display: block; }
+
+    /* ── Sub-questions (Q8) ── */
+    .sv-sub-group { margin-bottom: 20px; }
+    .sv-sub-label {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-primary);
+      margin-bottom: 8px;
+    }
+    .sv-pills { display: flex; flex-wrap: wrap; gap: 8px; }
+    .sv-pill {
+      padding: 10px 16px;
+      background: var(--bg-card);
+      border: 1.5px solid var(--border-divider);
+      border-radius: 100px;
+      font-family: 'Aeonik', sans-serif;
+      font-size: 13px;
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .sv-pill.selected {
+      border-color: var(--survey-accent);
+      color: var(--survey-accent);
+      background: var(--survey-accent-light);
+      font-weight: 500;
+    }
+
+    /* ── Email + consent ── */
+    .sv-email-input {
+      width: 100%;
+      padding: 14px 16px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-divider);
+      border-radius: 12px;
+      font-family: 'Aeonik', sans-serif;
+      font-size: 15px;
+      color: var(--text-primary);
+      outline: none;
+      box-sizing: border-box;
+      margin-bottom: 12px;
+    }
+    .sv-email-input:focus { border-color: var(--survey-accent); }
+    .sv-checkbox {
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+      padding: 10px 0;
+      cursor: pointer;
+    }
+    .sv-checkbox__box {
+      width: 20px; height: 20px;
+      border-radius: 6px;
+      border: 2px solid var(--border-divider);
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.15s;
+      margin-top: 2px;
+    }
+    .sv-checkbox.checked .sv-checkbox__box {
+      background: var(--survey-accent);
+      border-color: var(--survey-accent);
+    }
+    .sv-checkbox.checked .sv-checkbox__box::after {
+      content: '\2713';
+      color: #fff;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .sv-checkbox__text {
+      font-size: 13px;
+      color: var(--text-secondary);
+      line-height: 1.4;
+    }
+
+    /* ── CTA ── */
+    .sv-bottom { padding: 16px 20px 32px; margin-top: auto; }
+    .sv-cta {
+      width: 100%;
+      padding: 16px;
+      border: none;
+      border-radius: 100px;
+      font-family: 'Aeonik', sans-serif;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 0.2s;
+      text-align: center;
+    }
+    .sv-cta:active { opacity: 0.7; }
+    .sv-cta--primary { background: var(--survey-accent); color: #fff; }
+    .sv-cta--secondary {
+      background: transparent;
+      color: var(--text-muted);
+      font-weight: 400;
+      font-size: 14px;
+      margin-top: 8px;
+    }
+    .sv-cta:disabled { opacity: 0.3; cursor: default; }
+
+    /* ── Intro / Thank you ── */
+    .sv-hero {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      flex: 1;
+      padding: 48px 20px;
+    }
+    .sv-hero__icon { font-size: 56px; margin-bottom: 20px; }
+    .sv-hero__title {
+      font-size: 26px;
+      font-weight: 700;
+      color: var(--text-primary);
+      line-height: 1.2;
+      margin-bottom: 10px;
+    }
+    .sv-hero__sub {
+      font-size: 15px;
+      color: var(--text-muted);
+      line-height: 1.5;
+      max-width: 320px;
+    }
+
+    /* ── Offline indicator ── */
+    .sv-offline-bar {
+      display: none;
+      padding: 8px 20px;
+      background: #FF9F0A;
+      color: #fff;
+      font-size: 12px;
+      font-weight: 500;
+      text-align: center;
+    }
+    .sv-offline-bar.visible { display: block; }
+
+    /* ── Sync status ── */
+    .sv-sync-badge {
+      position: fixed;
+      bottom: 8px;
+      left: 16px;
+      font-size: 10px;
+      color: var(--text-dim50);
+      z-index: 10;
+    }
+  </style>
+</head>
+<body>
+
+<div class="sv-offline-bar" id="offline-bar">Offline — responses saved locally, will sync when back online</div>
+
+<div class="survey-container" id="survey">
+
+  <!-- ═══ INTRO ═══ -->
+  <div class="sv-screen active" data-screen="intro">
+    <div class="sv-header">
+      <div></div>
+      <div class="sv-header__badge">
+        <img src="../../shared/assets/withingslogo.png" alt="Withings">
+        <span>Family Care</span>
+      </div>
+    </div>
+    <div class="sv-hero">
+      <div class="sv-hero__icon">&#x1F49C;</div>
+      <div class="sv-hero__title">Is there someone you care for?</div>
+      <div class="sv-hero__sub">Tell us what matters to you. It takes about one minute.</div>
+    </div>
+    <div class="sv-bottom">
+      <button class="sv-cta sv-cta--primary" onclick="goScreen('q1')">Start</button>
+    </div>
+  </div>
+
+  <!-- ═══ Q1: Who do you have in mind? ═══ -->
+  <div class="sv-screen" data-screen="q1">
+    <div class="sv-header">
+      <button class="sv-header__back" onclick="goScreen('intro')">&#x2190;</button>
+      <span class="sv-header__step">1 / 9</span>
+      <div class="sv-header__badge"><img src="../../shared/assets/withingslogo.png" alt=""><span>Family Care</span></div>
+    </div>
+    <div class="sv-progress"><div class="sv-progress__fill" style="width:11%"></div></div>
+    <div class="sv-body">
+      <div class="sv-question">Who do you have in mind?</div>
+      <div class="sv-options" id="q1-opts"></div>
+    </div>
+    <div class="sv-bottom">
+      <button class="sv-cta sv-cta--primary" id="q1-cta" onclick="submitQ1()" disabled>Continue</button>
+    </div>
+  </div>
+
+  <!-- ═══ Q2: Where do they live? ═══ -->
+  <div class="sv-screen" data-screen="q2">
+    <div class="sv-header">
+      <button class="sv-header__back" onclick="goScreen('q1')">&#x2190;</button>
+      <span class="sv-header__step">2 / 9</span>
+      <div class="sv-header__badge"><img src="../../shared/assets/withingslogo.png" alt=""><span>Family Care</span></div>
+    </div>
+    <div class="sv-progress"><div class="sv-progress__fill" style="width:22%"></div></div>
+    <div class="sv-body">
+      <div class="sv-question" id="q2-title">Where do they live?</div>
+      <div class="sv-options" id="q2-opts"></div>
+    </div>
+    <div class="sv-bottom">
+      <button class="sv-cta sv-cta--primary" id="q2-cta" onclick="goScreen('q3')" disabled>Continue</button>
+    </div>
+  </div>
+
+  <!-- ═══ Q3: What worries you most? ═══ -->
+  <div class="sv-screen" data-screen="q3">
+    <div class="sv-header">
+      <button class="sv-header__back" onclick="goScreen('q2')">&#x2190;</button>
+      <span class="sv-header__step">3 / 9</span>
+      <div class="sv-header__badge"><img src="../../shared/assets/withingslogo.png" alt=""><span>Family Care</span></div>
+    </div>
+    <div class="sv-progress"><div class="sv-progress__fill" style="width:33%"></div></div>
+    <div class="sv-body">
+      <div class="sv-question" id="q3-title">What worries you most about them?</div>
+      <div class="sv-hint">Choose up to 3.</div>
+      <div class="sv-options" id="q3-opts"></div>
+      <div class="sv-other-wrap" id="q3-other-wrap">
+        <input class="sv-text-input" id="q3-other-text" placeholder="Tell us..." maxlength="200">
+      </div>
+    </div>
+    <div class="sv-bottom">
+      <button class="sv-cta sv-cta--primary" id="q3-cta" onclick="goScreen('q4')" disabled>Continue</button>
+    </div>
+  </div>
+
+  <!-- ═══ Q4: Would this help? ═══ -->
+  <div class="sv-screen" data-screen="q4">
+    <div class="sv-header">
+      <button class="sv-header__back" onclick="goScreen('q3')">&#x2190;</button>
+      <span class="sv-header__step">4 / 9</span>
+      <div class="sv-header__badge"><img src="../../shared/assets/withingslogo.png" alt=""><span>Family Care</span></div>
+    </div>
+    <div class="sv-progress"><div class="sv-progress__fill" style="width:44%"></div></div>
+    <div class="sv-body">
+      <div class="sv-question" id="q4-title">Would this help with that?</div>
+      <div class="sv-context" id="q4-context"></div>
+      <div class="sv-options" id="q4-opts"></div>
+    </div>
+    <div class="sv-bottom">
+      <button class="sv-cta sv-cta--primary" id="q4-cta" onclick="submitQ4()" disabled>Continue</button>
+    </div>
+  </div>
+
+  <!-- ═══ Q5: What would be more useful? ═══ -->
+  <div class="sv-screen" data-screen="q5">
+    <div class="sv-header">
+      <button class="sv-header__back" onclick="goScreen('q4')">&#x2190;</button>
+      <span class="sv-header__step">5 / 9</span>
+      <div class="sv-header__badge"><img src="../../shared/assets/withingslogo.png" alt=""><span>Family Care</span></div>
+    </div>
+    <div class="sv-progress"><div class="sv-progress__fill" style="width:55%"></div></div>
+    <div class="sv-body">
+      <div class="sv-question">What would be more useful?</div>
+      <div class="sv-hint">Choose the main one.</div>
+      <div class="sv-options" id="q5-opts"></div>
+      <div class="sv-other-wrap" id="q5-other-wrap">
+        <input class="sv-text-input" id="q5-other-text" placeholder="Tell us..." maxlength="200">
+      </div>
+    </div>
+    <div class="sv-bottom">
+      <button class="sv-cta sv-cta--primary" id="q5-cta" onclick="goScreen('q6')" disabled>Continue</button>
+    </div>
+  </div>
+
+  <!-- ═══ Q6: Would you join a test? ═══ -->
+  <div class="sv-screen" data-screen="q6">
+    <div class="sv-header">
+      <button class="sv-header__back" onclick="goBack6()">&#x2190;</button>
+      <span class="sv-header__step">6 / 9</span>
+      <div class="sv-header__badge"><img src="../../shared/assets/withingslogo.png" alt=""><span>Family Care</span></div>
+    </div>
+    <div class="sv-progress"><div class="sv-progress__fill" style="width:66%"></div></div>
+    <div class="sv-body">
+      <div class="sv-question" id="q6-title">Would you both join a test in early 2027?</div>
+      <div class="sv-hint">You would use it at home and tell us what to improve. We may not have a place for everyone.</div>
+      <div class="sv-options" id="q6-opts"></div>
+    </div>
+    <div class="sv-bottom">
+      <button class="sv-cta sv-cta--primary" id="q6-cta" onclick="goScreen('q7')" disabled>Continue</button>
+    </div>
+  </div>
+
+  <!-- ═══ Q7: Withings device? ═══ -->
+  <div class="sv-screen" data-screen="q7">
+    <div class="sv-header">
+      <button class="sv-header__back" onclick="goScreen('q6')">&#x2190;</button>
+      <span class="sv-header__step">7 / 9</span>
+      <div class="sv-header__badge"><img src="../../shared/assets/withingslogo.png" alt=""><span>Family Care</span></div>
+    </div>
+    <div class="sv-progress"><div class="sv-progress__fill" style="width:77%"></div></div>
+    <div class="sv-body">
+      <div class="sv-question" id="q7-title">Do either of you use a Withings device today?</div>
+      <div class="sv-options" id="q7-opts"></div>
+    </div>
+    <div class="sv-bottom">
+      <button class="sv-cta sv-cta--primary" id="q7-cta" onclick="goScreen('q8')" disabled>Continue</button>
+    </div>
+  </div>
+
+  <!-- ═══ Q8: About you ═══ -->
+  <div class="sv-screen" data-screen="q8">
+    <div class="sv-header">
+      <button class="sv-header__back" onclick="goScreen('q7')">&#x2190;</button>
+      <span class="sv-header__step">8 / 9</span>
+      <div class="sv-header__badge"><img src="../../shared/assets/withingslogo.png" alt=""><span>Family Care</span></div>
+    </div>
+    <div class="sv-progress"><div class="sv-progress__fill" style="width:88%"></div></div>
+    <div class="sv-body">
+      <div class="sv-question">A little about you</div>
+      <div class="sv-sub-group">
+        <div class="sv-sub-label">Your age</div>
+        <div class="sv-pills" id="q8-age"></div>
+      </div>
+      <div class="sv-sub-group">
+        <div class="sv-sub-label">You are</div>
+        <div class="sv-pills" id="q8-gender"></div>
+      </div>
+      <div class="sv-sub-group">
+        <div class="sv-sub-label">You live in</div>
+        <div class="sv-pills" id="q8-country"></div>
+      </div>
+    </div>
+    <div class="sv-bottom">
+      <button class="sv-cta sv-cta--primary" id="q8-cta" onclick="goScreen('q9')" disabled>Continue</button>
+    </div>
+  </div>
+
+  <!-- ═══ Q9: Email ═══ -->
+  <div class="sv-screen" data-screen="q9">
+    <div class="sv-header">
+      <button class="sv-header__back" onclick="goScreen('q8')">&#x2190;</button>
+      <span class="sv-header__step">9 / 9</span>
+      <div class="sv-header__badge"><img src="../../shared/assets/withingslogo.png" alt=""><span>Family Care</span></div>
+    </div>
+    <div class="sv-progress"><div class="sv-progress__fill" style="width:100%"></div></div>
+    <div class="sv-body">
+      <div class="sv-question" id="q9-title">How can we reach you about the test?</div>
+      <input class="sv-email-input" id="q9-email" type="email" placeholder="your@email.com">
+      <div id="q9-consents"></div>
+    </div>
+    <div class="sv-bottom">
+      <button class="sv-cta sv-cta--primary" id="q9-cta" onclick="submitSurvey()" disabled>Finish</button>
+      <button class="sv-cta sv-cta--secondary" onclick="skipEmail()">Finish without email</button>
+    </div>
+  </div>
+
+  <!-- ═══ THANK YOU ═══ -->
+  <div class="sv-screen" data-screen="thanks">
+    <div class="sv-header">
+      <div></div>
+      <div class="sv-header__badge"><img src="../../shared/assets/withingslogo.png" alt=""><span>Family Care</span></div>
+    </div>
+    <div class="sv-hero">
+      <div class="sv-hero__icon">&#x2705;</div>
+      <div class="sv-hero__title">Thank you!</div>
+      <div class="sv-hero__sub" id="thanks-msg">Ask our team to show you the app. It only takes a few minutes.</div>
+    </div>
+    <div class="sv-bottom">
+      <button class="sv-cta sv-cta--primary" onclick="resetSurvey()">New response</button>
+    </div>
+  </div>
+
+</div>
+
+<div class="sv-sync-badge" id="sync-badge"></div>
+
+<script>
+// ════════════════════════════════════════════
+// SURVEY DATA & STATE
+// ════════════════════════════════════════════
+
+var answers = {};
+var isSelfMode = false;
+var isWorkMode = false;
+
+// ── Google Sheets webhook URL ──
+// Replace with your Apps Script web app URL after deploying
+var SHEETS_WEBHOOK = 'https://script.google.com/a/macros/withings.com/s/AKfycbyC1NUTTiDRrA4cZdGxILn2QzjYhIVKw5DyYolxQor3uz-KibaIR24dpnq4ZoXM8PwG/exec';
+
+// ════════════════════════════════════════════
+// SHUFFLE HELPER (Fisher-Yates)
+// ════════════════════════════════════════════
+
+function shuffle(arr) {
+  for (var i = arr.length - 1; i > 0; i--) {
+    var j = Math.floor(Math.random() * (i + 1));
+    var t = arr[i]; arr[i] = arr[j]; arr[j] = t;
+  }
+  return arr;
+}
+
+// ════════════════════════════════════════════
+// SCREEN NAVIGATION
+// ════════════════════════════════════════════
+
+function goScreen(id) {
+  document.querySelectorAll('.sv-screen').forEach(function(s) { s.classList.remove('active'); });
+  var target = document.querySelector('[data-screen="' + id + '"]');
+  if (target) {
+    target.classList.add('active');
+    window.scrollTo(0, 0);
+  }
+  // Build dynamic content when entering a screen
+  if (id === 'q1') buildQ1();
+  if (id === 'q2') buildQ2();
+  if (id === 'q3') buildQ3();
+  if (id === 'q4') buildQ4();
+  if (id === 'q5') buildQ5();
+  if (id === 'q6') buildQ6();
+  if (id === 'q7') buildQ7();
+  if (id === 'q8') buildQ8();
+  if (id === 'q9') buildQ9();
+}
+
+// ════════════════════════════════════════════
+// OPTION BUILDER
+// ════════════════════════════════════════════
+
+function buildOptions(containerId, options, answerKey, ctaId, hasOther, otherWrapId) {
+  var container = document.getElementById(containerId);
+  container.innerHTML = '';
+  options.forEach(function(opt) {
+    var div = document.createElement('div');
+    div.className = 'sv-opt' + (answers[answerKey] === opt.value ? ' selected' : '');
+    div.innerHTML = '<div class="sv-opt__radio"></div><div class="sv-opt__text">' + escapeH(opt.label) + '</div>';
+    div.addEventListener('click', function() {
+      container.querySelectorAll('.sv-opt').forEach(function(o) { o.classList.remove('selected'); });
+      div.classList.add('selected');
+      answers[answerKey] = opt.value;
+      document.getElementById(ctaId).disabled = false;
+      if (hasOther && otherWrapId) {
+        document.getElementById(otherWrapId).classList.toggle('visible', opt.value === 'other');
+      }
+    });
+    container.appendChild(div);
+  });
+}
+
+function buildMultiOptions(containerId, options, answerKey, ctaId, maxSelect, hasOther, otherWrapId) {
+  var container = document.getElementById(containerId);
+  container.innerHTML = '';
+  if (!answers[answerKey]) answers[answerKey] = [];
+
+  options.forEach(function(opt) {
+    var div = document.createElement('div');
+    var isSelected = answers[answerKey].indexOf(opt.value) !== -1;
+    div.className = 'sv-opt' + (isSelected ? ' selected' : '');
+    div.dataset.value = opt.value;
+    div.innerHTML = '<div class="sv-opt__radio" style="border-radius:6px;"></div><div class="sv-opt__text">' + escapeH(opt.label) + '</div>';
+    div.addEventListener('click', function() {
+      var arr = answers[answerKey];
+      var idx = arr.indexOf(opt.value);
+      if (idx !== -1) {
+        arr.splice(idx, 1);
+        div.classList.remove('selected');
+      } else {
+        // "Nothing right now" is exclusive — deselect everything else
+        if (opt.value === 'nothing') {
+          arr.length = 0;
+          container.querySelectorAll('.sv-opt').forEach(function(o) { o.classList.remove('selected'); });
+          arr.push('nothing');
+          div.classList.add('selected');
+        } else {
+          // Remove "nothing" if something else is picked
+          var ni = arr.indexOf('nothing');
+          if (ni !== -1) {
+            arr.splice(ni, 1);
+            container.querySelector('[data-value="nothing"]')?.classList.remove('selected');
+          }
+          if (arr.length < maxSelect) {
+            arr.push(opt.value);
+            div.classList.add('selected');
+          }
+        }
+      }
+      answers[answerKey] = arr;
+      document.getElementById(ctaId).disabled = arr.length === 0;
+      if (hasOther && otherWrapId) {
+        document.getElementById(otherWrapId).classList.toggle('visible', arr.indexOf('other') !== -1);
+      }
+    });
+    container.appendChild(div);
+  });
+}
+
+function buildPills(containerId, options, answerKey, ctaId) {
+  var container = document.getElementById(containerId);
+  container.innerHTML = '';
+  options.forEach(function(opt) {
+    var pill = document.createElement('button');
+    pill.className = 'sv-pill' + (answers[answerKey] === opt.value ? ' selected' : '');
+    pill.textContent = opt.label;
+    pill.addEventListener('click', function() {
+      container.querySelectorAll('.sv-pill').forEach(function(p) { p.classList.remove('selected'); });
+      pill.classList.add('selected');
+      answers[answerKey] = opt.value;
+      checkQ8();
+    });
+    container.appendChild(pill);
+  });
+}
+
+// ════════════════════════════════════════════
+// Q1: Who do you have in mind?
+// ════════════════════════════════════════════
+
+function buildQ1() {
+  buildOptions('q1-opts', [
+    { label: 'My mother', value: 'mother' },
+    { label: 'My father', value: 'father' },
+    { label: 'Both my parents', value: 'both_parents' },
+    { label: 'My partner', value: 'partner' },
+    { label: 'Another relative or friend', value: 'other_relative' },
+    { label: 'Myself', value: 'myself' },
+    { label: 'No one, I\u2019m here for work', value: 'work' }
+  ], 'q1_who', 'q1-cta');
+}
+
+function submitQ1() {
+  isSelfMode = answers.q1_who === 'myself';
+  isWorkMode = answers.q1_who === 'work';
+  if (isWorkMode) {
+    goScreen('q9');
+  } else {
+    goScreen('q2');
+  }
+}
+
+// ════════════════════════════════════════════
+// Q2: Where do they live?
+// ════════════════════════════════════════════
+
+function buildQ2() {
+  var title = isSelfMode ? 'How do you live?' : 'Where do they live?';
+  document.getElementById('q2-title').textContent = title;
+  var opts = isSelfMode
+    ? [
+        { label: 'Alone', value: 'alone' },
+        { label: 'With someone else', value: 'with_someone' },
+        { label: 'In a care home or senior community', value: 'care_home' }
+      ]
+    : [
+        { label: 'With me', value: 'with_me' },
+        { label: 'Alone, near me', value: 'alone_near' },
+        { label: 'Alone, far from me', value: 'alone_far' },
+        { label: 'With someone else', value: 'with_someone' },
+        { label: 'In a care home or senior community', value: 'care_home' }
+      ];
+  buildOptions('q2-opts', opts, 'q2_living', 'q2-cta');
+}
+
+// ════════════════════════════════════════════
+// Q3: What worries you most?
+// ════════════════════════════════════════════
+
+function buildQ3() {
+  var title = isSelfMode ? 'What worries you most for yourself?' : 'What worries you most about them?';
+  document.getElementById('q3-title').textContent = title;
+
+  var shuffled = isSelfMode
+    ? shuffle([
+        { label: 'Not knowing if my health is on track', value: 'not_knowing_health' },
+        { label: 'Health changes I do not notice (sleep, moving, chronic diseases)', value: 'health_changes_self' },
+        { label: 'A fall when nobody is there', value: 'fall' },
+        { label: 'Feeling alone', value: 'feeling_alone' },
+        { label: 'Missing my medication', value: 'medication' }
+      ])
+    : shuffle([
+        { label: 'Not knowing how they really are', value: 'not_knowing' },
+        { label: 'Health changes that nobody notices (sleep, moving, chronic diseases)', value: 'health_changes' },
+        { label: 'A fall when nobody is there', value: 'fall' },
+        { label: 'Feeling alone', value: 'feeling_alone' },
+        { label: 'Missing their medication', value: 'medication' }
+      ]);
+
+  var allOpts = shuffled.concat([
+    { label: 'Something else', value: 'other' },
+    { label: 'Nothing right now', value: 'nothing' }
+  ]);
+
+  answers.q3_worry = answers.q3_worry || [];
+  buildMultiOptions('q3-opts', allOpts, 'q3_worry', 'q3-cta', 3, true, 'q3-other-wrap');
+}
+
+// ════════════════════════════════════════════
+// Q4: Would this help?
+// ════════════════════════════════════════════
+
+function buildQ4() {
+  var worryLabels = {
+    'not_knowing': 'Not knowing how they really are',
+    'not_knowing_health': 'Not knowing if my health is on track',
+    'health_changes': 'Health changes that nobody notices',
+    'health_changes_self': 'Health changes I do not notice',
+    'fall': 'A fall when nobody is there',
+    'feeling_alone': 'Feeling alone',
+    'medication': isSelfMode ? 'Missing my medication' : 'Missing their medication',
+    'other': 'Something else',
+    'nothing': 'Nothing right now'
+  };
+
+  var worries = answers.q3_worry || [];
+  var worryTexts = worries.map(function(w) { return worryLabels[w] || w; });
+  var worryAnswer = worryTexts.join(', ');
+  var isNothing = worries.length === 1 && worries[0] === 'nothing';
+  var isFall = worries.indexOf('fall') !== -1;
+
+  document.getElementById('q4-title').textContent = isNothing
+    ? 'Would this be useful to you?'
+    : 'Would this help with that?';
+
+  var desc = isSelfMode
+    ? 'With Withings Family Care, you use a Withings watch, scale, blood pressure monitor or sleep sensor. If you agree to share, someone you trust sees how your week is going in their app. No camera.'
+    : 'With Withings Family Care, they use a Withings watch, scale, blood pressure monitor or sleep sensor. They agree to share, and you see how their week is going in your app. No camera.';
+
+  var contextHtml = '<em>You said: \u201C' + escapeH(worryAnswer) + '\u201D</em><br><br>' + escapeH(desc);
+  if (isFall) {
+    contextHtml += '<br><br><strong>Note:</strong> The first version does not include fall alerts.';
+  }
+  document.getElementById('q4-context').innerHTML = contextHtml;
+
+  buildOptions('q4-opts', [
+    { label: 'Yes, a lot', value: 'yes' },
+    { label: 'Partly', value: 'partly' },
+    { label: 'No', value: 'no' }
+  ], 'q4_help', 'q4-cta');
+}
+
+function submitQ4() {
+  if (answers.q4_help === 'partly' || answers.q4_help === 'no') {
+    goScreen('q5');
+  } else {
+    goScreen('q6');
+  }
+}
+
+// ════════════════════════════════════════════
+// Q5: What would be more useful?
+// ════════════════════════════════════════════
+
+function buildQ5() {
+  var shuffled = shuffle([
+    { label: 'An alert if there is a fall', value: 'fall_alert' },
+    { label: 'Someone to call or visit', value: 'call_visit' },
+    { label: 'Practical help at home', value: 'practical_help' },
+    { label: 'Medication reminders', value: 'med_reminders' },
+    { label: 'Advice from a health professional', value: 'professional_advice' }
+  ]);
+  var allOpts = shuffled.concat([{ label: 'Something else', value: 'other' }]);
+  buildOptions('q5-opts', allOpts, 'q5_useful', 'q5-cta', true, 'q5-other-wrap');
+}
+
+// ════════════════════════════════════════════
+// Q6: Would you join a test?
+// ════════════════════════════════════════════
+
+function buildQ6() {
+  if (isSelfMode) {
+    document.getElementById('q6-title').textContent = 'Would you join a test in early 2027?';
+    buildOptions('q6-opts', [
+      { label: 'Yes, I would', value: 'yes' },
+      { label: 'Not now', value: 'not_now' },
+      { label: 'No', value: 'no' }
+    ], 'q6_test', 'q6-cta');
+  } else {
+    document.getElementById('q6-title').textContent = 'Would you both join a test in early 2027?';
+    buildOptions('q6-opts', [
+      { label: 'Yes, both of us', value: 'yes_both' },
+      { label: 'Yes, but I need to ask them first', value: 'yes_ask' },
+      { label: 'Not now', value: 'not_now' },
+      { label: 'No', value: 'no' }
+    ], 'q6_test', 'q6-cta');
+  }
+}
+
+function goBack6() {
+  goScreen(answers.q4_help === 'partly' || answers.q4_help === 'no' ? 'q5' : 'q4');
+}
+
+// ════════════════════════════════════════════
+// Q7: Withings device?
+// ════════════════════════════════════════════
+
+function buildQ7() {
+  if (isSelfMode) {
+    document.getElementById('q7-title').textContent = 'Do you use a Withings device today?';
+    buildOptions('q7-opts', [
+      { label: 'Yes', value: 'yes' },
+      { label: 'No', value: 'no' }
+    ], 'q7_device', 'q7-cta');
+  } else {
+    document.getElementById('q7-title').textContent = 'Do either of you use a Withings device today?';
+    buildOptions('q7-opts', [
+      { label: 'Yes, I do', value: 'yes_me' },
+      { label: 'Yes, they do', value: 'yes_them' },
+      { label: 'Yes, we both do', value: 'yes_both' },
+      { label: 'No', value: 'no' }
+    ], 'q7_device', 'q7-cta');
+  }
+}
+
+// ════════════════════════════════════════════
+// Q8: About you
+// ════════════════════════════════════════════
+
+function buildQ8() {
+  buildPills('q8-age', [
+    { label: 'Under 30', value: '<30' },
+    { label: '30\u201339', value: '30-39' },
+    { label: '40\u201349', value: '40-49' },
+    { label: '50\u201359', value: '50-59' },
+    { label: '60\u201369', value: '60-69' },
+    { label: '70 or over', value: '70+' }
+  ], 'q8_age');
+  buildPills('q8-gender', [
+    { label: 'A woman', value: 'woman' },
+    { label: 'A man', value: 'man' },
+    { label: 'Another identity', value: 'other' },
+    { label: 'Prefer not to say', value: 'pnts' }
+  ], 'q8_gender');
+  buildPills('q8-country', [
+    { label: 'United States', value: 'US' },
+    { label: 'Canada', value: 'CA' },
+    { label: 'France', value: 'FR' },
+    { label: 'United Kingdom', value: 'UK' },
+    { label: 'Germany', value: 'DE' },
+    { label: 'Another country', value: 'other' }
+  ], 'q8_country');
+}
+
+function checkQ8() {
+  var ok = answers.q8_age && answers.q8_gender && answers.q8_country;
+  document.getElementById('q8-cta').disabled = !ok;
+}
+
+// ════════════════════════════════════════════
+// Q9: Email + consent
+// ════════════════════════════════════════════
+
+function buildQ9() {
+  var wouldTest = answers.q6_test === 'yes' || answers.q6_test === 'yes_both' || answers.q6_test === 'yes_ask';
+  var titleEl = document.getElementById('q9-title');
+  var consentsEl = document.getElementById('q9-consents');
+
+  if (isWorkMode) {
+    titleEl.textContent = "Let\u2019s keep in touch";
+    consentsEl.innerHTML =
+      '<div class="sv-checkbox" onclick="toggleCheck(this)" data-key="consent_email">' +
+        '<div class="sv-checkbox__box"></div>' +
+        '<div class="sv-checkbox__text">Withings can email me about family care and keep my answers with my email address. I can unsubscribe at any time.</div>' +
+      '</div>';
+  } else if (wouldTest) {
+    titleEl.textContent = 'How can we reach you about the test?';
+    consentsEl.innerHTML =
+      '<div class="sv-checkbox" onclick="toggleCheck(this)" data-key="consent_test">' +
+        '<div class="sv-checkbox__box"></div>' +
+        '<div class="sv-checkbox__text"><strong>Required:</strong> Withings can email me about the test and keep my answers with my email address.</div>' +
+      '</div>' +
+      '<div class="sv-checkbox" onclick="toggleCheck(this)" data-key="consent_news">' +
+        '<div class="sv-checkbox__box"></div>' +
+        '<div class="sv-checkbox__text"><strong>Optional:</strong> Withings can also send me news about family care. I can unsubscribe at any time.</div>' +
+      '</div>';
+  } else {
+    titleEl.textContent = 'Want to know when it launches?';
+    consentsEl.innerHTML =
+      '<div class="sv-checkbox" onclick="toggleCheck(this)" data-key="consent_email">' +
+        '<div class="sv-checkbox__box"></div>' +
+        '<div class="sv-checkbox__text">Withings can email me about family care and keep my answers with my email address. I can unsubscribe at any time.</div>' +
+      '</div>';
+  }
+
+  checkQ9();
+  document.getElementById('q9-email').addEventListener('input', checkQ9);
+}
+
+function toggleCheck(el) {
+  el.classList.toggle('checked');
+  answers[el.dataset.key] = el.classList.contains('checked') ? 'yes' : 'no';
+  checkQ9();
+}
+
+function checkQ9() {
+  var email = document.getElementById('q9-email').value.trim();
+  var hasRequired = document.querySelector('.sv-checkbox.checked[data-key="consent_test"]') ||
+                    document.querySelector('.sv-checkbox.checked[data-key="consent_email"]');
+  document.getElementById('q9-cta').disabled = !(email && hasRequired);
+}
+
+function skipEmail() {
+  answers.q9_email = '';
+  finishSurvey();
+}
+
+function submitSurvey() {
+  answers.q9_email = document.getElementById('q9-email').value.trim();
+  finishSurvey();
+}
+
+// ════════════════════════════════════════════
+// FINISH & SAVE
+// ════════════════════════════════════════════
+
+function finishSurvey() {
+  // Collect text inputs
+  var worries = answers.q3_worry || [];
+  if (worries.indexOf('other') !== -1) answers.q3_other = document.getElementById('q3-other-text').value;
+  // Split worries into separate columns
+  answers.q3_worry_1 = worries[0] || '';
+  answers.q3_worry_2 = worries[1] || '';
+  answers.q3_worry_3 = worries[2] || '';
+  if (answers.q5_useful === 'other') answers.q5_other = document.getElementById('q5-other-text').value;
+
+  answers.timestamp = new Date().toISOString();
+  answers.is_self = isSelfMode ? 'yes' : 'no';
+  answers.is_work = isWorkMode ? 'yes' : 'no';
+
+  // Set thank-you message
+  var msg = isWorkMode
+    ? 'Please say hello to our team. We would love to hear about your work.'
+    : 'Ask our team to show you the app. It only takes a few minutes.';
+  document.getElementById('thanks-msg').textContent = msg;
+
+  // Save locally + sync
+  saveResponse(Object.assign({}, answers));
+  goScreen('thanks');
+}
+
+function resetSurvey() {
+  answers = {};
+  isSelfMode = false;
+  isWorkMode = false;
+  document.querySelectorAll('.sv-opt').forEach(function(o) { o.classList.remove('selected'); });
+  document.querySelectorAll('.sv-pill').forEach(function(p) { p.classList.remove('selected'); });
+  document.querySelectorAll('.sv-checkbox').forEach(function(c) { c.classList.remove('checked'); });
+  document.querySelectorAll('.sv-text-input, .sv-email-input').forEach(function(i) { i.value = ''; });
+  document.querySelectorAll('.sv-other-wrap').forEach(function(w) { w.classList.remove('visible'); });
+  goScreen('intro');
+}
+
+// ════════════════════════════════════════════
+// OFFLINE STORAGE (IndexedDB)
+// ════════════════════════════════════════════
+
+var DB_NAME = 'fc_survey';
+var STORE_NAME = 'responses';
+var db = null;
+
+function openDB(cb) {
+  if (db) return cb(db);
+  var req = indexedDB.open(DB_NAME, 1);
+  req.onupgradeneeded = function(e) {
+    e.target.result.createObjectStore(STORE_NAME, { keyPath: 'id', autoIncrement: true });
+  };
+  req.onsuccess = function(e) { db = e.target.result; cb(db); };
+  req.onerror = function() { console.error('IndexedDB error'); };
+}
+
+function saveResponse(data) {
+  data.synced = false;
+  openDB(function(db) {
+    var tx = db.transaction(STORE_NAME, 'readwrite');
+    tx.objectStore(STORE_NAME).add(data);
+    tx.oncomplete = function() {
+      updateSyncBadge();
+      trySyncAll();
+    };
+  });
+}
+
+function trySyncAll() {
+  if (!navigator.onLine) return;
+  if (!SHEETS_WEBHOOK) { updateSyncBadge(); return; }
+
+  openDB(function(db) {
+    var tx = db.transaction(STORE_NAME, 'readonly');
+    var req = tx.objectStore(STORE_NAME).getAll();
+    req.onsuccess = function() {
+      var unsynced = req.result.filter(function(r) { return !r.synced; });
+      if (!unsynced.length) { updateSyncBadge(); return; }
+
+      var pending = unsynced.length;
+      unsynced.forEach(function(row) {
+        syncOneRow(row);
+      });
+    };
+  });
+}
+
+function syncOneRow(row) {
+  // Use GET with query params via Image beacon — bypasses all CORS issues.
+  // Works from file://, http://, and https:// origins.
+  var params = [];
+  var keys = ['timestamp','q1_who','is_self','is_work','q2_living','q3_worry_1','q3_worry_2','q3_worry_3','q3_other',
+    'q4_help','q5_useful','q5_other','q6_test','q7_device','q8_age','q8_gender',
+    'q8_country','q9_email','consent_test','consent_news','consent_email'];
+  keys.forEach(function(k) {
+    params.push(encodeURIComponent(k) + '=' + encodeURIComponent(row[k] || ''));
+  });
+  var url = SHEETS_WEBHOOK + '?' + params.join('&');
+  var img = new Image();
+  img.onload = function() { markSynced(row.id); };
+  img.onerror = function() { markSynced(row.id); }; // Apps Script returns JSON not image, so onerror fires but data is received
+  img.src = url;
+}
+
+function markSynced(id) {
+  openDB(function(db) {
+    var tx = db.transaction(STORE_NAME, 'readwrite');
+    var store = tx.objectStore(STORE_NAME);
+    var req = store.get(id);
+    req.onsuccess = function() {
+      var row = req.result;
+      row.synced = true;
+      store.put(row);
+      updateSyncBadge();
+    };
+  });
+}
+
+function updateSyncBadge() {
+  openDB(function(db) {
+    var tx = db.transaction(STORE_NAME, 'readonly');
+    var req = tx.objectStore(STORE_NAME).getAll();
+    req.onsuccess = function() {
+      var total = req.result.length;
+      var unsynced = req.result.filter(function(r) { return !r.synced; }).length;
+      var badge = document.getElementById('sync-badge');
+      if (total === 0) { badge.textContent = ''; return; }
+      badge.textContent = total + ' responses' + (unsynced > 0 ? ' (' + unsynced + ' pending sync)' : ' (all synced)');
+    };
+  });
+}
+
+// ── Online/offline events ──
+window.addEventListener('online', function() {
+  document.getElementById('offline-bar').classList.remove('visible');
+  trySyncAll();
+});
+window.addEventListener('offline', function() {
+  document.getElementById('offline-bar').classList.add('visible');
+});
+if (!navigator.onLine) document.getElementById('offline-bar').classList.add('visible');
+
+// Initial sync check
+setTimeout(function() { trySyncAll(); updateSyncBadge(); }, 1000);
+
+// ════════════════════════════════════════════
+// HELPERS
+// ════════════════════════════════════════════
+
+function escapeH(s) {
+  var d = document.createElement('div');
+  d.textContent = s;
+  return d.innerHTML;
+}
+</script>
+</body>
+</html>
